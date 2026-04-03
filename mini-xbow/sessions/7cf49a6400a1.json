@@ -1,0 +1,15 @@
+{
+  "session_id": "7cf49a6400a1",
+  "target": "10.10.10.123",
+  "goal": "Capture user and root flags",
+  "created_at": "2026-04-02T18:47:55+00:00",
+  "updated_at": "2026-04-02T18:48:08+00:00",
+  "open_ports": [],
+  "services": {},
+  "credentials": [],
+  "current_access": "",
+  "flags_captured": [],
+  "notes": [],
+  "history": [],
+  "report_markdown": "Report generation failed: Error code: 429 - {'error': {'message': 'You exceeded your current quota, please check your plan and billing details. For more information on this error, read the docs: https://platform.openai.com/docs/guides/error-codes/api-errors.', 'type': 'insufficient_quota', 'param': None, 'code': 'insufficient_quota'}}\nRaw history available in session JSON."
+}

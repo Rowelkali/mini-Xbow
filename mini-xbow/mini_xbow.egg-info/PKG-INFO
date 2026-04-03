@@ -1,0 +1,171 @@
+Metadata-Version: 2.4
+Name: mini-xbow
+Version: 0.1.0
+Summary: Human-in-the-loop AI agent for authorized HTB/THM-style labs (LangGraph + ReAct)
+License: MIT
+Requires-Python: >=3.11
+Description-Content-Type: text/markdown
+Requires-Dist: langgraph>=0.2.55
+Requires-Dist: langchain>=0.3.15
+Requires-Dist: langchain-core>=0.3.35
+Requires-Dist: langchain-community>=0.3.15
+Requires-Dist: langchain-openai>=0.3.8
+Requires-Dist: langchain-anthropic>=0.3.6
+Requires-Dist: pydantic>=2.10.0
+Requires-Dist: pydantic-settings>=2.6.0
+Requires-Dist: rich>=13.9.0
+Requires-Dist: typer>=0.15.0
+Requires-Dist: PyYAML>=6.0.2
+Provides-Extra: dev
+Requires-Dist: pytest>=8.3.0; extra == "dev"
+
+# Mini XBOW
+
+A lightweight, **human-in-the-loop** autonomous penetration-testing style agent for **authorized lab environments** (Hack The Box, TryHackMe, and similar). It uses a **ReAct** loop (Thought → Action → Observation) orchestrated with **LangGraph**, with strong **command whitelisting**, **timeouts**, and **optional approval** for higher-risk actions.
+
+## Disclaimer
+
+Use **only** on systems and labs you **own** or have **explicit written permission** to test (e.g. your active HTB/THM VPN lab machines). Mini XBOW is for **education and authorized practice**. The authors are not responsible for misuse.
+
+## Features
+
+- **ReAct** reasoning with **LangGraph** state machine
+- **Local LLMs** via [Ollama](https://ollama.com/) (default: `llama3.1` or `qwen2.5-coder`)
+- **Cloud**: OpenAI, Anthropic, and OpenAI-compatible APIs (e.g. xAI Grok via base URL)
+- **Safe execution**: subprocess with timeouts, whitelist-only tools, risk scoring
+- **Session memory**: JSON persistence for targets, loot, notes, and flags
+- **Rich** terminal UI for thoughts, actions, and observations
+- **Methodology-oriented** prompts: Recon → Scanning → Enumeration → Exploitation → Post-exploitation → Reporting
+
+## Requirements
+
+- Python **3.11+** (3.11–3.13 recommended; some LangChain paths may warn on bleeding-edge interpreters)
+- Optional: [Ollama](https://ollama.com/) for local models
+- Optional: security tools installed on your **host** (nmap, gobuster, etc.) — the agent only invokes what you whitelist and have available
+
+## Installation
+
+```bash
+cd mini-xbow
+python -m venv .venv
+
+# Windows
+.venv\Scripts\activate
+
+# Linux/macOS
+source .venv/bin/activate
+
+pip install -r requirements.txt
+# optional: installs the `mini-xbow` console script
+pip install -e .
+```
+
+### Ollama (local)
+
+1. Install Ollama from https://ollama.com/
+2. Pull a model:
+
+```bash
+ollama pull llama3.1
+# or
+ollama pull qwen2.5-coder
+```
+
+Ensure `ollama serve` is running (default: `http://localhost:11434`).
+
+### API keys (cloud)
+
+Set environment variables as needed:
+
+```bash
+set OPENAI_API_KEY=sk-...
+set ANTHROPIC_API_KEY=sk-ant-...
+# Optional: OpenAI-compatible (e.g. xAI)
+set XAI_API_KEY=xai-...
+```
+
+## Configuration
+
+Edit `config/config.yaml`:
+
+- `llm.provider`: `ollama` | `openai` | `anthropic` | `openai_compatible`
+- `llm.model`: model name
+- `safety.require_approval_for_risk`: `high` (default) — tools at or above this tier prompt for human approval when `human_in_the_loop` is enabled
+- `execution.default_timeout_seconds`, `execution.max_scan_timeout_seconds`
+
+## Usage
+
+### Start a session
+
+```bash
+python main.py start --target 10.10.10.123 --goal "Capture user and root flags"
+```
+
+### Local model (default from config)
+
+```bash
+python main.py start --target 10.10.10.5 --goal "Get user.txt" --provider ollama --model llama3.1
+```
+
+### OpenAI
+
+```bash
+python main.py start --target 10.10.10.5 --goal "Full methodology pass" --provider openai --model gpt-4o-mini
+```
+
+### Session save/load
+
+Sessions are stored under `./sessions/` as JSON (see `config/config.yaml` → `storage.sessions_dir`).
+
+```bash
+python main.py start --target 10.10.10.10 --goal "Enum only" --session-id my_box_01
+python main.py resume --session-id my_box_01
+```
+
+### Disable human approval (not recommended)
+
+```bash
+python main.py start --target 10.10.10.5 --goal "Practice" --no-approval
+```
+
+### Run tests
+
+```bash
+pytest tests/ -v
+```
+
+## Extending tools
+
+1. Add allowed binaries and argument rules in `utils/safety.py` (`TOOL_POLICIES`).
+2. Add thin wrappers in `tools/` that call `tools.base.execute_command`.
+3. Document the tool in `agent/prompt.py` so the model knows when to use it.
+
+Keep new tooling **aligned with lab ethics**; prefer read-only recon and measured enumeration.
+
+## Example mindset (easy machines)
+
+On typical easy boxes, the agent is guided to:
+
+1. **Recon**: quick port scan, version detection  
+2. **Enumeration**: HTTP dirs, obvious misconfigs  
+3. **Exploitation**: known CVEs / default creds **only** within lab scope  
+4. **Post**: privilege hints (linpeas-style helpers) without destructive actions  
+5. **Report**: summarized path and evidence
+
+Actual success depends on your **installed tools**, **model quality**, and **target**.
+
+## Architecture
+
+```text
+CLI (main.py)
+   → LangGraph (agent/graph.py)
+        → reasoner → [human gate] → tool_runner → observer → …
+        → reporter → END
+   → tools/base.py (subprocess + logging)
+   → utils/safety.py (whitelist + risk)
+   → utils/storage.py (JSON session)
+```
+
+## License
+
+MIT — use responsibly.

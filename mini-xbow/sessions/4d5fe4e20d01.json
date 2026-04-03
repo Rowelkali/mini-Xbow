@@ -1,0 +1,15 @@
+{
+  "session_id": "4d5fe4e20d01",
+  "target": "142.251.220.238",
+  "goal": "Capture user and root flags",
+  "created_at": "2026-04-02T18:21:28+00:00",
+  "updated_at": "2026-04-02T18:21:42+00:00",
+  "open_ports": [],
+  "services": {},
+  "credentials": [],
+  "current_access": "",
+  "flags_captured": [],
+  "notes": [],
+  "history": [],
+  "report_markdown": "Report generation failed: [WinError 10061] No connection could be made because the target machine actively refused it\nRaw history available in session JSON."
+}

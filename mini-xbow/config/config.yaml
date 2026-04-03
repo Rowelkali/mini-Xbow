@@ -1,0 +1,29 @@
+# Mini XBOW — runtime configuration
+# LLM: local Ollama only (free, runs on your machine). No cloud API keys.
+
+llm:
+  provider: ollama
+  model: llama3.1
+  temperature: 0.2
+  ollama_base_url: "http://localhost:11434"
+  max_tokens: 4096
+
+agent:
+  max_iterations: 25
+  human_in_the_loop: true
+
+safety:
+  # Approval required for tools at this risk level or higher: low | medium | high
+  require_approval_for_risk: high
+  rate_limit_seconds_between_commands: 1.0
+
+execution:
+  default_timeout_seconds: 120
+  max_scan_timeout_seconds: 300
+
+storage:
+  sessions_dir: "./sessions"
+  command_log_dir: "./logs/commands"
+
+logging:
+  verbose_llm: false
